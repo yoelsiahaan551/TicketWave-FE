@@ -22,7 +22,7 @@ export default function Footer() {
             <div className="flex items-center gap-3">
 
               <Image
-                src="/logo/ticketwave.png"
+                src="/logo/ticketwave-brand.png"
                 alt="TicketWave Logo"
                 width={36}
                 height={36}

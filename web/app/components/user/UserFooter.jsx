@@ -19,7 +19,7 @@ export default function UserFooter() {
           <div>
             <div className="flex items-center gap-2.5">
               <Image
-                src="/logo/ticketwave.png"
+                src="/logo/ticketwave-brand.png"
                 alt="TicketWave Logo"
                 width={36}
                 height={36}

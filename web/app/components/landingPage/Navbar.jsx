@@ -64,11 +64,11 @@ export default function Navbar() {
           className="flex items-center gap-3 font-semibold text-xl tracking-tight"
         >
           <Image
-            src="/logo/ticketwave.png"
+            src="/logo/ticketwave-brand.png"
             alt="TicketWave Logo"
             width={40}
             height={40}
-            className="h-10 w-10 object-contain drop-shadow-xs"
+            className="h-10 w-10 object-contain"
             priority
           />
           <span

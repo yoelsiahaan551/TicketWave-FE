@@ -15,11 +15,11 @@ export const metadata: Metadata = {
     "TicketWave adalah platform booking tiket konser dan festival terlengkap di Indonesia.",
   icons: {
     icon: [
-      { url: "/logo/ticketwave.png" },
-      { url: "/logo/ticketwave.png", type: "image/png" },
+      { url: "/logo/ticketwave-brand.png" },
+      { url: "/logo/ticketwave-brand.png", type: "image/png" },
     ],
-    shortcut: "/logo/ticketwave.png",
-    apple: "/logo/ticketwave.png",
+    shortcut: "/logo/ticketwave-brand.png",
+    apple: "/logo/ticketwave-brand.png",
   },
 };
 

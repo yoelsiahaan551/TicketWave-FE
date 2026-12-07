@@ -121,7 +121,7 @@ export default function AdminLayout({ children }) {
         <div className="border-b border-slate-200/80 p-5 dark:border-slate-800">
           <Link href="/admin" className="flex items-center gap-3">
             <Image
-              src="/logo/ticketwave.png"
+              src="/logo/ticketwave-brand.png"
               alt="TicketWave Logo"
               width={36}
               height={36}
@@ -184,7 +184,7 @@ export default function AdminLayout({ children }) {
             <div className="flex items-center justify-between border-b border-slate-200/80 p-5 dark:border-slate-800">
               <Link href="/admin" className="flex items-center gap-2.5">
                 <Image
-                  src="/logo/ticketwave.png"
+                  src="/logo/ticketwave-brand.png"
                   alt="TicketWave Logo"
                   width={34}
                   height={34}

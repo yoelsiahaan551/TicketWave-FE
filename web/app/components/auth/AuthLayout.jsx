@@ -36,7 +36,7 @@ export default function AuthLayout({
             className="inline-flex items-center gap-3 transition hover:opacity-90"
           >
             <Image
-              src="/logo/ticketwave.png"
+              src="/logo/ticketwave-brand.png"
               alt="TicketWave Logo"
               width={44}
               height={44}
@@ -120,11 +120,11 @@ export default function AuthLayout({
           <div className="lg:hidden">
             <Link href="/" className="inline-flex items-center gap-2.5">
               <Image
-                src="/logo/ticketwave.png"
+                src="/logo/ticketwave-brand.png"
                 alt="TicketWave Logo"
                 width={36}
                 height={36}
-                className="h-9 w-9 object-contain drop-shadow-sm"
+                className="h-9 w-9 object-contain"
                 priority
               />
               <div>

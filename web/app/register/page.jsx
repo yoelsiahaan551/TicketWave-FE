@@ -13,7 +13,7 @@ import AuthLayout from "@/app/components/auth/AuthLayout";
 //   contoh: public/logo.png -> const LOGO_SRC = "/logo.png";
 //   (kalau file tidak ketemu, otomatis balik ke logo SVG bawaan, tidak kosong)
 // ============================================================================
-const LOGO_SRC = "";
+const LOGO_SRC = "/logo/ticketwave-brand.png";
 
 /* ------------------------------------------------------------------ */
 /*  Animasi (CSS murni, tanpa dependency tambahan)                     */

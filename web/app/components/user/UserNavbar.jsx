@@ -73,11 +73,11 @@ export default function UserNavbar() {
         {/* Logo */}
         <Link href="/user/home" className="flex items-center gap-3 group">
           <Image
-            src="/logo/ticketwave.png"
+            src="/logo/ticketwave-brand.png"
             alt="TicketWave Logo"
             width={44}
             height={44}
-            className="h-11 w-11 object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-sm"
+            className="h-11 w-11 object-contain transition-transform duration-300 group-hover:scale-105"
             priority
           />
 

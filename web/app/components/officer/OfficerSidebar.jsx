@@ -60,11 +60,11 @@ export default function OfficerSidebar({ mobileOpen, onClose }) {
               className="flex items-center gap-3"
             >
               <Image
-                src="/logo/ticketwave.png"
+                src="/logo/ticketwave-brand.png"
                 alt="TicketWave Logo"
                 width={38}
                 height={38}
-                className="h-9 w-9 object-contain drop-shadow-xs"
+                className="h-9 w-9 object-contain"
                 priority
               />
               <div>
