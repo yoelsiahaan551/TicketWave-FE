@@ -45,8 +45,10 @@ export default function OfficerSidebar({ mobileOpen, onClose }) {
   };
 
   const displayName = user?.name || "Petugas Scanner";
-  const displayGate = user?.assigned_gate || "Gate belum dapat diverifikasi";
-  const badgeId = user?.badge_id || "—";
+  const displayGate = user?.agency_name
+    ? `Agency: ${user.agency_name}`
+    : user?.assigned_gate || "Gate belum dapat diverifikasi";
+  const badgeId = user?.badge_id || (user?.agency_id ? `AG-${user.agency_id}` : "—");
 
   const renderSidebarContent = (isMobile = false) => (
     <div className="flex h-full flex-col justify-between">
@@ -93,7 +95,7 @@ export default function OfficerSidebar({ mobileOpen, onClose }) {
           <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-800/40">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 border border-blue-200/60 px-2 py-0.5 text-[11px] font-medium text-[#0080f2] dark:bg-blue-950/40 dark:border-blue-900/40 dark:text-blue-300">
-                <Shield size={12} /> Officer Gate
+                <Shield size={12} /> {user?.is_manager ? "Manager Agency" : "Officer Gate"}
               </span>
               <span className="font-mono text-[10px] text-slate-400">
                 {badgeId}

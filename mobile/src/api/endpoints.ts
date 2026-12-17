@@ -242,6 +242,43 @@ export async function uploadAgencyLogo(agencyId: number | string, fileUri: strin
   return api.upload<Agency>(`/agencies/${agencyId}/logo`, formData);
 }
 
+export async function createAgencyOfficerAccount(
+  agencyId: number | string,
+  payload: {
+    name: string;
+    email: string;
+    password: string;
+    phone?: string;
+    is_manager?: boolean;
+  }
+) {
+  return api.post<{ user: User; agency?: Agency }>(`/agencies/${agencyId}/manager`, payload);
+}
+
+export async function fetchOfficerAgencyStaff() {
+  return api.get<{
+    agency: { id: number; name: string; pic_name: string } | null;
+    items: Array<{
+      id: number;
+      name: string;
+      email: string;
+      phone?: string | null;
+      role: string;
+      is_manager?: boolean;
+      created_at?: string | null;
+    }>;
+  }>('/kasir/staff');
+}
+
+export async function registerKasirOfficer(payload: {
+  name: string;
+  email: string;
+  password: string;
+  phone?: string;
+}) {
+  return api.post<{ user: User }>('/kasir/register-kasir', payload);
+}
+
 // ---------- ADMIN: EVENTS ----------
 export async function fetchAdminEvents(params?: {
   agency_id?: number | string;

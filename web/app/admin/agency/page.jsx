@@ -231,8 +231,15 @@ export default function AdminAgencyList() {
 
                 <div className="mt-4 flex gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
                   <Link
+                    href={`/admin/agency/${agency.id}`}
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-50/80 border border-blue-200/70 py-1.5 text-xs font-medium text-[#0080f2] transition hover:bg-blue-100/70 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-300"
+                  >
+                    <User size={13} />
+                    Detail &amp; Petugas
+                  </Link>
+                  <Link
                     href={`/admin/agency/${agency.id}/edit`}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200/80 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#0080f2] hover:text-[#0080f2] dark:border-slate-700 dark:text-slate-200 dark:hover:border-[#0080f2] dark:hover:text-[#0080f2]"
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200/80 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-[#0080f2] hover:text-[#0080f2] dark:border-slate-700 dark:text-slate-200 dark:hover:border-[#0080f2] dark:hover:text-[#0080f2]"
                   >
                     <Pencil size={13} />
                     Edit

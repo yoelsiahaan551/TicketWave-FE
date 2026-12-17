@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   RefreshControl,
   ScrollView,
@@ -14,71 +14,135 @@ import {
   MapPin,
   RefreshCw,
   ScanLine,
+  UserPlus,
+  Users,
 } from 'lucide-react-native';
 
 import { useAppTheme } from '../../src/context/ThemeContext';
-import { fetchPublicEvents } from '../../src/api/endpoints';
+import { useAuth } from '../../src/context/AuthContext';
+import {
+  fetchAdminEvents,
+  fetchOfficerAgencyStaff,
+  fetchPublicEvents,
+  registerKasirOfficer,
+} from '../../src/api/endpoints';
 import { EventItem } from '../../src/types';
 import { formatEventSchedule } from '../../src/utils/formatters';
 import { Header } from '../../src/components/common/Header';
 import { Badge } from '../../src/components/common/Badge';
 import { Button } from '../../src/components/common/Button';
+import { Input } from '../../src/components/common/Input';
 import { Skeleton } from '../../src/components/common/Skeleton';
 import { Typography } from '../../src/constants/Typography';
 
 export default function OfficerEventsScreen() {
   const router = useRouter();
   const { colors, brand } = useAppTheme();
+  const { user } = useAuth();
+
+  const hasAgency = Boolean(user?.agency_id);
+  const isManager = Boolean(user?.is_manager);
 
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [staff, setStaff] = useState<
+    Array<{ id: number; name: string; email: string; phone?: string | null; is_manager?: boolean }>
+  >([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    let ignore = false;
-    fetchPublicEvents({ per_page: 20 })
-      .then((res) => {
-        if (!ignore) {
-          setEvents(res.data?.items || []);
-        }
-      })
-      .catch(() => {
-        if (!ignore) {
-          setEvents([]);
-        }
-      })
-      .finally(() => {
-        if (!ignore) {
-          setLoading(false);
-          setRefreshing(false);
-        }
-      });
+  // Manager kasir form
+  const [kasirName, setKasirName] = useState('');
+  const [kasirEmail, setKasirEmail] = useState('');
+  const [kasirPhone, setKasirPhone] = useState('');
+  const [kasirPassword, setKasirPassword] = useState('');
+  const [submittingKasir, setSubmittingKasir] = useState(false);
+  const [kasirError, setKasirError] = useState<string | null>(null);
+  const [kasirSuccess, setKasirSuccess] = useState<string | null>(null);
 
-    return () => {
-      ignore = true;
-    };
-  }, []);
+  const loadData = useCallback(async () => {
+    try {
+      if (hasAgency) {
+        const [evRes, staffRes] = await Promise.all([
+          fetchAdminEvents({ per_page: 20 }),
+          fetchOfficerAgencyStaff().catch(() => ({ data: { items: [], agency: null } })),
+        ]);
+        setEvents(evRes.data?.items || []);
+        setStaff(staffRes.data?.items || []);
+      } else {
+        const res = await fetchPublicEvents({ per_page: 20 });
+        setEvents(res.data?.items || []);
+        setStaff([]);
+      }
+    } catch {
+      setEvents([]);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [hasAgency]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
 
   const onRefresh = () => {
     setRefreshing(true);
-    fetchPublicEvents({ per_page: 20 })
-      .then((res) => {
-        setEvents(res.data?.items || []);
-      })
-      .catch(() => {
-        setEvents([]);
-      })
-      .finally(() => {
-        setRefreshing(false);
+    loadData();
+  };
+
+  const handleRegisterKasir = async () => {
+    if (submittingKasir) return;
+    setKasirError(null);
+    setKasirSuccess(null);
+
+    const name = kasirName.trim();
+    const email = kasirEmail.trim().toLowerCase();
+    const phone = kasirPhone.trim();
+
+    if (name.length < 2) {
+      setKasirError('Nama petugas minimal 2 karakter.');
+      return;
+    }
+    if (!email || !email.includes('@')) {
+      setKasirError('Masukkan email yang valid.');
+      return;
+    }
+    if (kasirPassword.length < 6) {
+      setKasirError('Password minimal 6 karakter.');
+      return;
+    }
+
+    setSubmittingKasir(true);
+    try {
+      await registerKasirOfficer({
+        name,
+        email,
+        phone: phone || undefined,
+        password: kasirPassword,
       });
+      setKasirSuccess(`Akun petugas (${email}) berhasil didaftarkan untuk ${user?.agency_name || 'agensi Anda'}.`);
+      setKasirName('');
+      setKasirEmail('');
+      setKasirPhone('');
+      setKasirPassword('');
+      await loadData();
+    } catch (err: any) {
+      setKasirError(err?.message || 'Gagal mendaftarkan petugas.');
+    } finally {
+      setSubmittingKasir(false);
+    }
   };
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <Header
         showBack
-        title="Daftar Event Aktif"
-        subtitle="Katalog event publik untuk validasi gate"
+        title={hasAgency ? 'Event & Tim Agensi' : 'Daftar Event Aktif'}
+        subtitle={
+          hasAgency
+            ? user?.agency_name || `Agency #${user?.agency_id}`
+            : 'Katalog event publik untuk validasi gate'
+        }
         rightAction={
           <TouchableOpacity
             onPress={onRefresh}
@@ -99,16 +163,24 @@ export default function OfficerEventsScreen() {
           <Info size={20} color={brand.primary} />
           <View style={{ flex: 1 }}>
             <Text style={[Typography.h4, styles.noticeTitle, { color: colors.text }]}>
-              Katalog Event Operasional Gate
+              {hasAgency
+                ? isManager
+                  ? `Manager Agency • ${user?.agency_name || 'Agensi Anda'}`
+                  : `Petugas Gate • ${user?.agency_name || 'Agensi Anda'}`
+                : 'Katalog Event Operasional Gate'}
             </Text>
             <Text style={[Typography.caption, styles.noticeDesc, { color: colors.textSecondary }]}>
-              Data penugasan gate per petugas belum tersedia dari sistem backend. Seluruh event publik aktif di bawah ini dapat divalidasi oleh petugas gate.
+              {hasAgency
+                ? isManager
+                  ? 'Anda dapat memantau event agensi, membuka scanner gate, serta mendaftarkan petugas gate baru untuk agensi Anda.'
+                  : 'Menampilkan daftar event milik agensi tempat Anda ditugaskan untuk validasi tiket gate.'
+                : 'Akun petugas ini belum terikat ke agensi tertentu. Seluruh event publik aktif di bawah ini dapat divalidasi oleh petugas gate.'}
             </Text>
           </View>
         </View>
 
         <Text style={[Typography.h4, styles.sectionTitle, { color: colors.text, marginTop: 14 }]}>
-          Event Aktif Penyelenggara
+          {hasAgency ? `Event Agensi (${events.length})` : 'Event Aktif Penyelenggara'}
         </Text>
 
         {loading ? (
@@ -119,7 +191,9 @@ export default function OfficerEventsScreen() {
         ) : events.length === 0 ? (
           <View style={[styles.emptyBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Text style={{ color: colors.textMuted, fontSize: 13, textAlign: 'center' }}>
-              Tidak ada event aktif yang terdaftar saat ini.
+              {hasAgency
+                ? 'Belum ada event terdaftar untuk agensi ini.'
+                : 'Tidak ada event aktif yang terdaftar saat ini.'}
             </Text>
           </View>
         ) : (
@@ -168,6 +242,98 @@ export default function OfficerEventsScreen() {
                 </View>
               </View>
             ))}
+          </View>
+        )}
+
+        {/* Agency Staff List & Manager Kasir Registration */}
+        {hasAgency && (
+          <View style={[styles.eventCard, { backgroundColor: colors.surface, borderColor: colors.border, marginTop: 16 }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+              <Users size={16} color={brand.primary} />
+              <Text style={[Typography.h4, { color: colors.text }]}>
+                Tim Petugas Agensi ({staff.length})
+              </Text>
+            </View>
+            {staff.map((member) => (
+              <View
+                key={member.id}
+                style={[styles.staffRow, { borderColor: colors.border, backgroundColor: colors.surfaceElevated }]}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.staffName, { color: colors.text }]}>{member.name}</Text>
+                  <Text style={[Typography.caption, { color: colors.textSecondary }]}>{member.email}</Text>
+                </View>
+                <Badge
+                  label={member.is_manager ? 'Manager' : 'Petugas'}
+                  variant={member.is_manager ? 'primary' : 'neutral'}
+                />
+              </View>
+            ))}
+          </View>
+        )}
+
+        {hasAgency && isManager && (
+          <View style={[styles.eventCard, { backgroundColor: colors.surface, borderColor: colors.border, marginTop: 14 }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+              <UserPlus size={16} color={brand.primary} />
+              <Text style={[Typography.h4, { color: colors.text }]}>
+                Daftarkan Petugas Gate Baru
+              </Text>
+            </View>
+            <Text style={[Typography.caption, { color: colors.textSecondary, marginBottom: 12 }]}>
+              Petugas yang didaftarkan otomatis terhubung ke agensi Anda dan langsung bisa login.
+            </Text>
+
+            {kasirError && (
+              <View style={[styles.feedbackBox, { backgroundColor: brand.dangerSoft, borderColor: brand.danger }]}>
+                <Text style={{ color: brand.danger, fontSize: 12, fontWeight: '700' }}>{kasirError}</Text>
+              </View>
+            )}
+            {kasirSuccess && (
+              <View style={[styles.feedbackBox, { backgroundColor: brand.successSoft, borderColor: brand.success }]}>
+                <Text style={{ color: brand.success, fontSize: 12, fontWeight: '700' }}>{kasirSuccess}</Text>
+              </View>
+            )}
+
+            <Input
+              label="Nama Petugas *"
+              placeholder="Nama lengkap petugas"
+              value={kasirName}
+              onChangeText={setKasirName}
+            />
+            <Input
+              label="Email *"
+              placeholder="gate@agency.com"
+              value={kasirEmail}
+              onChangeText={setKasirEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
+            <Input
+              label="No. Telepon (Opsional)"
+              placeholder="081234567890"
+              value={kasirPhone}
+              onChangeText={setKasirPhone}
+              keyboardType="phone-pad"
+            />
+            <Input
+              label="Password *"
+              placeholder="Minimal 6 karakter"
+              value={kasirPassword}
+              onChangeText={setKasirPassword}
+              secureTextEntry
+            />
+
+            <Button
+              title={submittingKasir ? 'Mendaftarkan...' : 'Daftarkan Petugas'}
+              onPress={handleRegisterKasir}
+              loading={submittingKasir}
+              disabled={submittingKasir}
+              variant="gradient"
+              size="md"
+              icon={<UserPlus size={15} color="#FFFFFF" />}
+              style={{ marginTop: 8 }}
+            />
           </View>
         )}
       </ScrollView>
@@ -240,5 +406,24 @@ const styles = StyleSheet.create({
   },
   metaText: {
     fontSize: 12,
+  },
+  staffRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    marginBottom: 8,
+    gap: 8,
+  },
+  staffName: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  feedbackBox: {
+    marginBottom: 10,
+    padding: 10,
+    borderRadius: 12,
+    borderWidth: 1,
   },
 });

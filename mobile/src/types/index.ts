@@ -4,11 +4,24 @@ export interface User {
   name: string;
   phone?: string;
   role: 'admin' | 'officer' | 'user';
+  is_manager?: boolean;
+  agency_id?: number | null;
+  agency_name?: string | null;
   email_verified: boolean;
   assigned_gate?: string;
   shift?: string;
   created_at?: string;
   updated_at?: string;
+}
+
+export interface AgencyOfficerSummary {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string | null;
+  role: 'officer' | string;
+  is_manager?: boolean;
+  created_at?: string | null;
 }
 
 export interface Agency {
@@ -20,6 +33,9 @@ export interface Agency {
   address?: string | null;
   logo_url?: string | null;
   has_officer_account?: boolean;
+  officer_count?: number;
+  officer?: AgencyOfficerSummary | null;
+  officers?: AgencyOfficerSummary[];
   created_at?: string;
   updated_at?: string;
 }
